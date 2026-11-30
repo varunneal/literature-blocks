@@ -102,7 +102,14 @@ function setToggleState(button: HTMLElement, shown: boolean): void {
 	button.setAttribute('aria-label', shown ? 'Hide literature cards' : 'Show literature cards');
 }
 
-/** Interleaves papers with headings, one level below the heading above each. */
+/**
+ * Interleaves papers with headings, nested under the heading above each.
+ *
+ * The outline nests every later entry with a higher level under a paper, so a
+ * paper takes at least the level of the heading after it. Otherwise a paper
+ * above the first `##` heading would sit at level 1 and swallow the rest of
+ * the note.
+ */
 function mergeHeadings(headings: HeadingCache[], papers: PaperHeading[]): HeadingCache[] {
 	if (papers.length === 0) return headings;
 	const merged: HeadingCache[] = [];
@@ -115,7 +122,8 @@ function mergeHeadings(headings: HeadingCache[], papers: PaperHeading[]): Headin
 			merged.push(heading);
 			parentLevel = heading.level;
 		}
-		merged.push({ ...paper, level: parentLevel + 1 });
+		const nextLevel = headings[next]?.level ?? 0;
+		merged.push({ ...paper, level: Math.max(parentLevel + 1, nextLevel) });
 	}
 	return merged.concat(headings.slice(next));
 }
